@@ -496,7 +496,7 @@ struct L {
     func floatingPetHoverTokensOnly(_ tokens: String) -> String {
         t("오늘 \(tokens) 토큰", "Today: \(tokens) tokens", "今日: \(tokens) トークン", "Hoy: \(tokens) tokens", "Aujourd'hui : \(tokens) tokens", "Hoje: \(tokens) tokens", "Heute: \(tokens) Tokens", "Токенов сегодня: \(tokens)")
     }
-    /// Sulking for `hours` (3...47) — below that the companion is not sulking yet.
+    /// Sulking for `hours` (below 48; the lower bound is the sulk threshold setting).
     func floatingPetHoverSulkHours(_ hours: Int) -> String {
         t("\(hours)시간째 삐져 있어요", "Sulking for \(hours) hours", "\(hours)時間ずっと拗ねています", "Enfurruñado desde hace \(hours) horas", "Boude depuis \(hours) heures", "Emburrado há \(hours) horas", "Schmollt seit \(hours) Stunden", "Обижен уже \(hours) ч.")
     }
@@ -1436,6 +1436,13 @@ struct L {
     var statusTired: String { t("한도에 가까워요. 잠깐 쉬어도 괜찮아요.", "Close to the limit. A short break is fine.", "上限が近いです。少し休んでも大丈夫。", "Está cerca del límite. Un pequeño descanso no vendría mal.", "Proche de la limite. Une petite pause ne fait pas de mal.", "Está perto do limite. Uma pausa cai bem.", "Fast am Limit. Eine kurze Pause tut gut.", "Лимит близко. Короткий перерыв не помешает.") }
     var statusSleep: String { t("지금은 자고 있어요.", "Sleeping now.", "今は眠っています。", "Ahora está durmiendo.", "En train de dormir.", "Agora está dormindo.", "Schläft gerade.", "Сейчас спит.") }
     var backViewHint: String { t("메뉴바·플로팅 펫·팝오버에서 항상 뒷모습으로 보여요", "Always shows its back in the menu bar, floating pet and popover", "メニューバー・フローティングペット・ポップオーバーで常に後ろ姿になります", "Siempre se muestra de espaldas en la barra de menús, la mascota flotante y el popover", "Toujours de dos dans la barre des menus, le compagnon flottant et le popover", "Sempre de costas na barra de menus, no mascote flutuante e no popover", "Zeigt in Menüleiste, schwebendem Pokémon und Popover immer den Rücken", "Всегда показывает спину в строке меню, на экране и во всплывающем окне") }
+    var sulkAfterLabel: String { t("삐지는 시간", "Sulks after", "拗ねるまでの時間", "Se enfurruña tras", "Boude après", "Fica emburrado após", "Schmollt nach", "Обижается через") }
+    var sulkAfterHint: String { t("이 시간 동안 토큰을 안 쓰면 등을 돌려요", "Turns its back after this long without token usage", "この時間トークンを使わないと背を向けます", "Se da la vuelta tras este tiempo sin usar tokens", "Se retourne après cette durée sans utilisation de jetons", "Vira de costas após esse tempo sem uso de tokens", "Dreht sich nach so langer Zeit ohne Token-Nutzung um", "Отворачивается, если столько времени не тратить токены") }
+    func sulkAfterValue(_ hours: Int) -> String {
+        t("\(hours)시간", "\(hours) h", "\(hours)時間", "\(hours) h", "\(hours) h", "\(hours) h", "\(hours) Std.", "\(hours) ч")
+    }
+    var sulkCountsWeekendsLabel: String { t("주말 포함", "Include weekends", "週末を含める", "Incluir fines de semana", "Inclure les week-ends", "Incluir fins de semana", "Wochenenden einrechnen", "Учитывать выходные") }
+    var sulkCountsWeekendsHint: String { t("끄면 토·일요일은 시간에서 빼요", "When off, Saturdays and Sundays don't count", "オフにすると土日は数えません", "Si está desactivado, sábados y domingos no cuentan", "Désactivé, samedis et dimanches ne comptent pas", "Desligado, sábados e domingos não contam", "Aus: Samstage und Sonntage zählen nicht", "Если выключено, суббота и воскресенье не считаются") }
     var backViewLabel: String { t("뒷모습 보기", "Show back view", "後ろ姿を見る", "Ver de espaldas", "Voir de dos", "Ver de costas", "Rückansicht zeigen", "Показывать спину") }
     var statusSulk: String { t("삐져서 등을 돌리고 있어요.", "Sulking with its back turned.", "拗ねて背を向けています。", "Está de espaldas, enfurruñado.", "Boude, le dos tourné.", "Está de costas, emburrado.", "Schmollt mit dem Rücken zu dir.", "Обиделся и отвернулся.") }
     func statusEvolved(_ name: String) -> String { t("\(KoreanParticle.direction.attach(to: name)) 진화했어요!", "Evolved into \(name)!", "\(name) に進化しました！", "¡Evolucionó a \(name)!", "A évolué en \(name) !", "Evoluiu para \(name)!", "Hat sich zu \(name) entwickelt!", "Эволюционировал в \(name)!") }

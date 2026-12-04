@@ -9,8 +9,10 @@ import UserNotifications
 final class CompanionStore {
     private(set) var state = CompanionState()
     private(set) var displayState: CompanionStateKind = .egg
-    /// Time since the last token usage while `displayState == .sulk`, else 0.
+    /// Counted idle time (see `SulkPolicy.countedIdle`) while `displayState == .sulk`, else 0.
     private(set) var sulkIdle: TimeInterval = 0
+    /// Mirror of the sulk settings in `UsageStore` (set by `AppDelegate.updateCompanion`).
+    var sulkPolicy = SulkPolicy()
     /// Mirror of `UsageStore.alwaysFacesBack` (set by `AppDelegate.updateCompanion`): a display preference.
     var alwaysFacesBack = false
     /// The companion shows its back sprite on every surface: while sulking, or always when asked to.
@@ -878,6 +880,7 @@ final class CompanionStore {
         let hasCurrentProviderData = hasUsageData && !todayTokensByProvider.isEmpty
         let idle = effectiveIdle(timeSinceLastUsage: timeSinceLastUsage, todayDate: todayDate,
                                  todayTokens: todayTokens, hasCurrentProviderData: hasCurrentProviderData)
+            .map { sulkPolicy.countedIdle($0, now: clock()) }
         if !state.installBaselineSet {
             // 설치 기준선 — 실제 데이터가 도착한 시점의 today 를 baseline 으로(이전 사용량 미카운트).
             // 데이터 도착 전(기동 직후 빈 새로고침)에는 잡지 않는다.
@@ -2020,7 +2023,7 @@ final class CompanionStore {
         if state.active == nil { return .egg }
         if justGraduated != nil || (eventUntil != nil && clock() < eventUntil!) { return .levelUp }
         if limitWarning { return .tired }
-        if hasUsageData, let idle = timeSinceLastUsage, idle >= PokemonBalance.sulkAfterIdle {
+        if hasUsageData, let idle = timeSinceLastUsage, idle >= sulkPolicy.threshold {
             return .sulk
         }
         if !hasUsageData || today == 0 { return .sleep }

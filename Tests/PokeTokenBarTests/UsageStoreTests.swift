@@ -384,6 +384,23 @@ final class UsageStoreTests: XCTestCase {
         XCTAssertTrue(makeStore(providers: [claude]).alwaysFacesBack, "persists across restarts")
     }
 
+    /// Sulk settings: 3 h and counting weekends by default, persisted, and an out-of-range saved value clamps.
+    func testSulkSettingsDefaultPersistAndClamp() {
+        let claude = FakeUsageProvider(id: "claude_code", displayName: "Claude Code", daily: todayDaily(1_000))
+        let store = makeStore(providers: [claude])
+        XCTAssertEqual(store.sulkAfterHours, 3)
+        XCTAssertTrue(store.sulkCountsWeekends)
+        store.sulkAfterHours = 8
+        store.sulkCountsWeekends = false
+        let reloaded = makeStore(providers: [claude])
+        XCTAssertEqual(reloaded.sulkAfterHours, 8, "persists across restarts")
+        XCTAssertFalse(reloaded.sulkCountsWeekends)
+        testDefaults.set(500, forKey: "sulkAfterHours")
+        XCTAssertEqual(makeStore(providers: [claude]).sulkAfterHours, SulkPolicy.hoursRange.upperBound)
+        testDefaults.set(0, forKey: "sulkAfterHours")
+        XCTAssertEqual(makeStore(providers: [claude]).sulkAfterHours, SulkPolicy.hoursRange.lowerBound)
+    }
+
     /// Bubble picker is pure: critical beats warn; within a tier higher utilization wins (stable choice).
     func testBubbleAlertPicksHighestSeverityThenUtilization() {
         let warnLow = UsageStore.LimitAlert(key: "a", window: "A", isCritical: false, utilization: 81)

@@ -371,6 +371,27 @@ struct SettingsView: View {
                 Toggle(l.backViewLabel, isOn: $store.alwaysFacesBack)
                     .labelsHidden().toggleStyle(.switch).controlSize(.small)
             }
+            Divider()
+            groupRow {
+                // Applies to every surface, like the back view above.
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(l.sulkAfterLabel)
+                    Text(l.sulkAfterHint).font(.caption2).foregroundStyle(.tertiary)
+                }
+                Spacer()
+                Text(l.sulkAfterValue(store.sulkAfterHours)).monospacedDigit()
+                Stepper(l.sulkAfterLabel, value: $store.sulkAfterHours, in: SulkPolicy.hoursRange)
+                    .labelsHidden().controlSize(.small)
+            }
+            groupRow {
+                VStack(alignment: .leading, spacing: 1) {
+                    Toggle(l.sulkCountsWeekendsLabel, isOn: $store.sulkCountsWeekends)
+                        .toggleStyle(.checkbox)
+                    Text(l.sulkCountsWeekendsHint).font(.caption2).foregroundStyle(.tertiary)
+                        .padding(.leading, 20)
+                }
+                Spacer()
+            }
             if store.floatingPetEnabled {
                 Divider()
                 groupRow {

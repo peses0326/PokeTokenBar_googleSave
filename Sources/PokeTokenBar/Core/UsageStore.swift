@@ -183,6 +183,14 @@ final class UsageStore {
     var alwaysFacesBack: Bool {
         didSet { defaults.set(alwaysFacesBack, forKey: "alwaysFacesBack") }
     }
+    /// Hours without token usage before the companion sulks (`SulkPolicy.hoursRange`). Default 3.
+    var sulkAfterHours: Int {
+        didSet { defaults.set(sulkAfterHours, forKey: "sulkAfterHours") }
+    }
+    /// Whether weekends count toward `sulkAfterHours`. Default on (count every hour).
+    var sulkCountsWeekends: Bool {
+        didSet { defaults.set(sulkCountsWeekends, forKey: "sulkCountsWeekends") }
+    }
     /// 플로팅 펫 스프라이트 한 변 크기(pt).
     var floatingPetSize: Double {
         didSet { defaults.set(floatingPetSize, forKey: "floatingPetSize") }
@@ -1000,6 +1008,9 @@ final class UsageStore {
         statusChecksEnabled = d.object(forKey: "statusChecksEnabled") as? Bool ?? true
         floatingPetEnabled = d.object(forKey: "floatingPetEnabled") as? Bool ?? false
         alwaysFacesBack = d.object(forKey: "alwaysFacesBack") as? Bool ?? false
+        sulkAfterHours = min(max(d.object(forKey: "sulkAfterHours") as? Int ?? SulkPolicy.defaultHours,
+                                 SulkPolicy.hoursRange.lowerBound), SulkPolicy.hoursRange.upperBound)
+        sulkCountsWeekends = d.object(forKey: "sulkCountsWeekends") as? Bool ?? true
         floatingPetSize = d.object(forKey: "floatingPetSize") as? Double ?? 96
         floatingPetBubbleFontScale = min(max(d.object(forKey: "floatingPetBubbleFontScale") as? Double ?? 1,
                                              SpeechBubbleStyle.fontScaleRange.lowerBound),

@@ -154,6 +154,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             _ = MenuBarContent.lines(store: store, companion: companion)
             _ = store.menuToolTip
             _ = store.alwaysFacesBack   // mirrored into the companion by `updateCompanion`
+            _ = store.sulkAfterHours     // likewise, with the one below
+            _ = store.sulkCountsWeekends
             // The mode and thresholds can change the colors while the text stays the same.
             _ = store.menuLimitColorRuns()
         } onChange: { [weak self] in
@@ -279,6 +281,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     /// UsageStore 값 → CompanionStore (사용량 적립 + 표시 상태). 매 관찰 변경 시 호출.
     private func updateCompanion() {
         companion.alwaysFacesBack = store.alwaysFacesBack
+        companion.sulkPolicy = SulkPolicy(threshold: TimeInterval(store.sulkAfterHours) * 3600,
+                                          countsWeekends: store.sulkCountsWeekends)
         companion.update(
             todayTokensByProvider: store.todayTokensByProvider,
             todayDate: LocalUsageReader.todayKey(),

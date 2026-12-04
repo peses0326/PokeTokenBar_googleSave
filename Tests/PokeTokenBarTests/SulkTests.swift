@@ -43,6 +43,31 @@ final class SulkStateTests: XCTestCase {
         XCTAssertEqual(store.sulkIdle, threshold)
     }
 
+    func testCustomThresholdFromPolicy() async {
+        let store = await makeStore()
+        store.sulkPolicy = SulkPolicy(threshold: 8 * 3600)
+        update(store, idle: threshold)
+        XCTAssertEqual(store.displayState, .sleep, "3 h is not enough with an 8 h setting")
+        update(store, idle: 8 * 3600)
+        XCTAssertEqual(store.displayState, .sulk)
+        XCTAssertEqual(store.sulkIdle, 8 * 3600)
+    }
+
+    func testWeekendsDoNotCountTowardSulkWhenUnchecked() async {
+        let store = await makeStore()
+        let cal = Calendar.current
+        // Pin "now" to Sunday 12:00 and idle since Saturday 00:00: all of it is weekend.
+        let saturday = cal.nextDate(after: sulkNow, matching: DateComponents(weekday: 7), matchingPolicy: .nextTime)!
+        clock.now = saturday.addingTimeInterval(36 * 3600)
+        store.sulkPolicy = SulkPolicy(countsWeekends: false)
+        update(store, idle: 36 * 3600)
+        XCTAssertEqual(store.displayState, .sleep)
+        XCTAssertEqual(store.sulkIdle, 0)
+        store.sulkPolicy = SulkPolicy(countsWeekends: true)
+        update(store, idle: 36 * 3600)
+        XCTAssertEqual(store.displayState, .sulk, "checked, the weekend counts again")
+    }
+
     func testThresholdIsThreeHours() {
         XCTAssertEqual(threshold, 3 * 3600)
     }

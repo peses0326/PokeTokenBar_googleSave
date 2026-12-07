@@ -860,6 +860,17 @@ read_when:
 
 ## 표시·UI
 
+- **다른 기기 사용량도 "사용"이다 — 상태 판정 입력을 이 Mac 로그로만 잡지 않는다.** 서버(yes-code)에서
+  AI 를 써서 Drive 사용량 파일로 성장은 적립됐는데, 이 Mac 에서 쓰기 전까지 삐짐이 풀리지 않았다. 삐짐
+  판정의 idle 은 `UsageStore.timeSinceLastUsage`(로컬 스냅샷의 lastUsage)와 오늘 로컬 합계 상승만 봤고,
+  나중에 추가된 원격 적립 경로(`CompanionStore.creditRemoteUsage`)는 성장만 바꾸고 idle 에 신호를 주지
+  않았다. 테스트 공백: `SulkTests` 는 idle 숫자를 직접 넣었고 `RemoteUsageTests` 는 적립량만 봐서 두 경로가
+  만나는 지점을 아무도 밟지 않았다. 이제 원격 적립 delta > 0 이 `lastObservedUsage` 를 갱신하고(첫 관측
+  seed 는 사용 아님), 원격 오늘 토큰을 `today` 에 더해 서버만 쓴 날 `.sleep` 으로 보이지 않게 한다.
+  가드: `SulkStateTests.testRemoteUsageEndsASulk`·`testUnchangedRemoteTotalDoesNotEndASulk`
+  (적립 줄을 빼면 실패 확인). 스윕: burn tier·연속 사용일(streak)·메뉴바 오늘 토큰은 여전히 로컬만 센다
+  — 표시 범위 결정이라 이번에 바꾸지 않았다. 새 사용량 소스를 붙일 때는 성장 외에 idle·today 입력도 같이 본다.
+
 - **Floating-pet features share one click route and one bubble reservation.** Agent activity (#457)
   and pet interactions (#466) both changed the controller, hosting callbacks and sprite composition.
   Keeping either side of their conflict alone discards egg prayers or agent acknowledgement, or

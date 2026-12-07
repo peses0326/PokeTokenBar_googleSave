@@ -996,7 +996,8 @@ final class CompanionStore {
             Task { await revealDitto() }
         }
         displayState = computeState(burnTier: burnTier, limitWarning: limitWarning,
-                                    hasUsageData: hasUsageData, today: todayTokens,
+                                    hasUsageData: hasUsageData,
+                                    today: todayTokens + (remoteToday?.date == todayDate ? remoteToday!.tokens : 0),
                                     timeSinceLastUsage: idle)
         sulkIdle = displayState == .sulk ? idle ?? 0 : 0
         save()
@@ -1010,13 +1011,17 @@ final class CompanionStore {
     /// in the Drive save folder). Returns the tokens credited. Runs before the save is uploaded, so the
     /// updated ledger travels with it.
     @discardableResult
-    func creditRemoteUsage(_ devices: [RemoteDeviceUsage]) -> Int {
+    func creditRemoteUsage(_ devices: [RemoteDeviceUsage], today: String = LocalUsageReader.todayKey()) -> Int {
         guard state.installBaselineSet else { return 0 }
+        remoteToday = (today, devices.reduce(0) { $0 + $1.tokens(on: today) })
         var ledger = state.remoteUsageLedger
         let delta = RemoteUsageCredit.apply(devices, ledger: &ledger)
         guard ledger != state.remoteUsageLedger || delta > 0 else { return 0 }
         state.remoteUsageLedger = ledger
         if delta > 0 {
+            // Usage on another computer is usage too: it ends a sulk like a rise in this Mac's total
+            // (see `effectiveIdle`). A first sighting only seeds the ledger (delta 0) and is not usage.
+            lastObservedUsage = clock()
             state.usedSinceInstall += delta
             if state.active == nil { state.eggUsage += delta } else { applyUsage(delta) }
             AppLog.write("companion remote usage credited tokens=\(delta) devices=\(devices.count)")
@@ -2001,6 +2006,9 @@ final class CompanionStore {
     /// while after usage resumed. Not persisted: after a launch there is nothing to compare with.
     private var lastSeenToday: (date: String, total: Int)?
     private var lastObservedUsage: Date?
+    /// Other computers' tokens on `date` at the last remote credit. Added to this Mac's today so a day
+    /// spent on a server does not show the companion asleep. Not persisted: the next sync sets it again.
+    private var remoteToday: (date: String, tokens: Int)?
 
     /// `timeSinceLastUsage`, capped by how long ago this store itself saw today's total rise.
     /// A new day or a first sighting only sets the baseline — it is not usage, so a midnight rollover

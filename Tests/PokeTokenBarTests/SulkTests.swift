@@ -111,6 +111,41 @@ final class SulkStateTests: XCTestCase {
         XCTAssertFalse(store.facesBack)
     }
 
+    private func server(total: Int, today: Int = 0, day: String = "2026-12-07") -> RemoteDeviceUsage {
+        RemoteDeviceUsage(device: "8F1D6B0E-5A43-4C55-9F7B-2B7E0C8B6A10", deviceName: "server", updatedAt: nil,
+                          days: [day: ["claude": today]], total: ["claude": total])
+    }
+
+    /// Usage on another computer (a server's Drive usage file) ends a sulk without any usage on this Mac.
+    func testRemoteUsageEndsASulk() async {
+        let store = await makeStore()
+        update(store, idle: 0, date: "2026-12-07")   // install baseline
+        XCTAssertEqual(store.creditRemoteUsage([server(total: 1_000)], today: "2026-12-07"), 0, "first sighting seeds")
+        update(store, idle: 5 * 3600, date: "2026-12-07")
+        XCTAssertEqual(store.displayState, .sulk, "seeding the ledger is not usage")
+
+        clock.now = clock.now.addingTimeInterval(600)
+        XCTAssertEqual(store.creditRemoteUsage([server(total: 6_000, today: 5_000)], today: "2026-12-07"), 5_000)
+        update(store, idle: 5 * 3600 + 600, date: "2026-12-07")   // this Mac's own logs are still idle
+        XCTAssertNotEqual(store.displayState, .sulk)
+        XCTAssertFalse(store.facesBack)
+        XCTAssertNotEqual(store.displayState, .sleep, "the server's tokens today count as today's usage")
+
+        clock.now = clock.now.addingTimeInterval(threshold)
+        update(store, idle: 5 * 3600 + 600 + threshold, date: "2026-12-07")
+        XCTAssertEqual(store.displayState, .sulk, "with no usage anywhere it sulks again after the threshold")
+    }
+
+    func testUnchangedRemoteTotalDoesNotEndASulk() async {
+        let store = await makeStore()
+        update(store, idle: 0, date: "2026-12-07")
+        _ = store.creditRemoteUsage([server(total: 1_000, today: 1_000)], today: "2026-12-07")
+        clock.now = clock.now.addingTimeInterval(600)
+        XCTAssertEqual(store.creditRemoteUsage([server(total: 1_000, today: 1_000)], today: "2026-12-07"), 0)
+        update(store, idle: 5 * 3600, date: "2026-12-07")
+        XCTAssertEqual(store.displayState, .sulk)
+    }
+
     func testTiredBeatsSulk() async {
         let store = await makeStore()
         update(store, idle: 3 * threshold, limitWarning: true)
